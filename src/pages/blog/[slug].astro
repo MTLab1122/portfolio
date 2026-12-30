@@ -22,11 +22,24 @@ const pageDescription = post.description;
 
 const articleSchema = {
   "@context": "https://schema.org",
-  "@type": "Article",
+  "@type": "BlogPosting",
   headline: post.title,
   description: post.description,
+  excerpt: post.excerpt,
   datePublished: post.date,
+  dateModified: post.date,
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": new URL(`blog/${post.slug}`, `${effectiveSite}/`).toString(),
+  },
+  image: new URL(post.image.replace(/^\/+/, ""), `${effectiveSite}/`).toString(),
   author: { "@type": "Person", name: person.name, url: effectiveSite },
+  publisher: {
+    "@type": "Person",
+    name: person.name,
+    url: effectiveSite,
+  },
+  isAccessibleForFree: true,
   keywords: post.keywords.join(", "),
   url: new URL(`blog/${post.slug}`, `${effectiveSite}/`).toString(),
 };
@@ -57,8 +70,12 @@ const breadcrumbSchema = {
 };
 ---
 
-<Layout title={pageTitle} description={pageDescription} structuredData={articleSchema}>
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  ogType="article"
+  structuredData={[articleSchema, breadcrumbSchema]}
+>
   <div class="min-h-screen bg-sage/40 px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
     <div class="mx-auto max-w-4xl overflow-hidden rounded-[2.25rem] border border-ink/10 bg-paper shadow-[0_30px_90px_rgba(20,21,15,0.08)]">
       
@@ -111,6 +128,9 @@ const breadcrumbSchema = {
                 <img
                   src={person.photo}
                   alt={person.photoAlt}
+                  width="40"
+                  height="40"
+                  decoding="async"
                   class="h-10 w-10 rounded-full object-cover border border-ink/20"
                 />
                 <div>
@@ -159,6 +179,8 @@ const breadcrumbSchema = {
             <img
               src={`${baseUrl}${post.image.replace(/^\/+/, "")}`}
               alt={post.title}
+              width="1200"
+              height="630"
               class="h-64 w-full object-cover sm:h-96"
               loading="eager"
             />
@@ -217,6 +239,9 @@ const breadcrumbSchema = {
             <img
               src={person.photo}
               alt={person.photoAlt}
+              width="64"
+              height="64"
+              decoding="async"
               class="h-16 w-16 rounded-full object-cover border-2 border-lime shadow-sm shrink-0"
             />
             <div class="flex-1">

@@ -13,20 +13,30 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  structuredData?: Record<string, unknown>;
+  imageAlt?: string;
+  ogType?: "website" | "article" | "profile";
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+  robots?: string;
+  canonical?: string;
 }
 
 const {
   title = person.seoTitle,
   description = person.seoDescription,
-  image = "/og-image.svg",
+  image = "/og-image.png",
+  imageAlt = `${person.name} — ${person.role}`,
+  ogType = "website",
   structuredData,
+  robots = "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+  canonical,
 } = Astro.props;
 
 const rawBaseUrl = import.meta.env.BASE_URL ?? "/";
 const baseUrl = rawBaseUrl.endsWith("/") ? rawBaseUrl : `${rawBaseUrl}/`;
 const effectiveSite = (Astro.site?.toString() ?? person.productionUrl).replace(/\/+$/, "");
-const canonicalURL = new URL(Astro.url.pathname, `${effectiveSite}/`);
+const canonicalURL = canonical
+  ? new URL(canonical.replace(/^\/+/, ""), `${effectiveSite}/`)
+  : new URL(Astro.url.pathname, `${effectiveSite}/`);
 const ogImage = new URL(image.replace(/^\/+/, ""), `${effectiveSite}/`).toString();
 const isHome = Astro.url.pathname === "/" || Astro.url.pathname === "/portfolio" || Astro.url.pathname === "/portfolio/";
 
@@ -40,6 +50,24 @@ const personSchema = {
   url: effectiveSite,
   email: `mailto:${person.email}`,
   telephone: person.phone,
+  knowsAbout: [
+    "Astro",
+    "Next.js",
+    "TypeScript",
+    "JavaScript",
+    "Python",
+    "Full-stack web development",
+    "Technical SEO",
+    "Accessible web interfaces",
+  ],
+  hasOccupation: {
+    "@type": "Occupation",
+    name: person.role,
+    occupationLocation: {
+      "@type": "City",
+      name: "Charsadda",
+    },
+  },
   address: {
     "@type": "PostalAddress",
     addressLocality: "Charsadda",
@@ -80,7 +108,7 @@ const schemas = [
   personSchema,
   websiteSchema,
   ...(profilePageSchema ? [profilePageSchema] : []),
-  ...(structuredData ? [structuredData] : []),
+  ...(structuredData ? (Array.isArray(structuredData) ? structuredData : [structuredData]) : []),
 ];
 ---
 
@@ -89,7 +117,7 @@ const schemas = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="robots" content={robots} />
     <meta name="description" content={description} />
     <meta name="keywords" content={person.keywords.join(", ")} />
     <meta name="author" content={person.name} />
@@ -97,36 +125,99 @@ const schemas = [
     <meta name="application-name" content={person.siteName} />
     <link rel="icon" type="image/svg+xml" href={`${baseUrl}favicon.svg`} />
     <link rel="canonical" href={canonicalURL} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:site_name" content={person.siteName} />
     <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <meta name="twitter:site" content="@mtlabs1122" />
     <title>{title}</title>
     <script type="application/ld+json" set:html={JSON.stringify(schemas)} />
+    <script is:inline>
+      try {
+        const welcomeKey = "portfolio-welcome-seen";
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduceMotion && !sessionStorage.getItem(welcomeKey)) {
+          sessionStorage.setItem(welcomeKey, "true");
+          document.documentElement.setAttribute("data-welcome-pending", "");
+          window.setTimeout(() => {
+            if (!document.documentElement.hasAttribute("data-welcome-pending")) return;
+            document.documentElement.removeAttribute("data-welcome-pending");
+            document.body.classList.remove("welcome-active");
+            document.getElementById("welcome-screen")?.remove();
+            const content = document.getElementById("site-content");
+            if (content) {
+              content.inert = false;
+              content.removeAttribute("aria-hidden");
+            }
+          }, 4500);
+        }
+      } catch {
+        // If session storage is unavailable, leave the site immediately accessible.
+      }
+    </script>
   </head>
   <body class="antialiased selection:bg-lime selection:text-ink">
-    <a href="#top" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-5 focus:py-2.5 focus:bg-lime focus:text-ink focus:font-semibold focus:rounded-pill focus:shadow-2xl">
-      Skip to main content
-    </a>
-
-    <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
-    <div class="cursor-orb" data-cursor-orb aria-hidden="true"></div>
-    <div class="cursor-ring" data-cursor-ring aria-hidden="true"></div>
-
-    <div id="portfolio-toast" class="toast-notice" role="status" aria-live="polite">
-      <span class="inline-block h-2 w-2 rounded-full bg-lime"></span>
-      <span id="toast-message">Notification message</span>
+    <div
+      id="welcome-screen"
+      class="welcome-screen"
+      role="status"
+      aria-live="polite"
+      aria-label="Welcome to the portfolio of Muhammad Talha, Software Engineer"
+      aria-hidden="true"
+    >
+      <div class="welcome-screen__grain" aria-hidden="true"></div>
+      <div class="welcome-screen__content">
+        <p class="welcome-screen__eyebrow">Portfolio / 2026</p>
+        <h1 class="welcome-screen__name" data-welcome-name>Muhammad Talha</h1>
+        <p class="welcome-screen__role" data-welcome-role>Software Engineer</p>
+      </div>
+      <button class="welcome-screen__skip" type="button" data-welcome-skip>
+        Skip introduction
+      </button>
     </div>
 
-    <slot />
+    <div id="site-content">
+      <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-5 focus:py-2.5 focus:bg-lime focus:text-ink focus:font-semibold focus:rounded-pill focus:shadow-2xl">
+        Skip to main content
+      </a>
+
+      <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
+      <div class="cursor-orb" data-cursor-orb aria-hidden="true"></div>
+      <div class="cursor-ring" data-cursor-ring aria-hidden="true"></div>
+
+      <div id="portfolio-toast" class="toast-notice" role="status" aria-live="polite">
+        <span class="inline-block h-2 w-2 rounded-full bg-lime"></span>
+        <span id="toast-message">Notification message</span>
+      </div>
+
+      <slot />
+    </div>
+    <script is:inline>
+      const welcomePending = document.documentElement.hasAttribute("data-welcome-pending");
+      const welcomeScreen = document.getElementById("welcome-screen");
+      const siteContent = document.getElementById("site-content");
+      if (welcomePending) {
+        welcomeScreen?.setAttribute("aria-hidden", "false");
+        siteContent?.setAttribute("aria-hidden", "true");
+        if (siteContent) siteContent.inert = true;
+        document.body.classList.add("welcome-active");
+      } else {
+        welcomeScreen?.remove();
+      }
+    </script>
 
     <script>
       declare global {
@@ -151,6 +242,104 @@ const schemas = [
 
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const finePointer = window.matchMedia("(pointer: fine)").matches;
+
+      const welcomeScreen = document.getElementById("welcome-screen");
+      const siteContent = document.getElementById("site-content");
+      if (welcomeScreen && siteContent && document.documentElement.hasAttribute("data-welcome-pending")) {
+        const welcomeName = welcomeScreen.querySelector<HTMLElement>("[data-welcome-name]");
+        const welcomeRole = welcomeScreen.querySelector<HTMLElement>("[data-welcome-role]");
+        const skipButton = welcomeScreen.querySelector<HTMLButtonElement>("[data-welcome-skip]");
+        const handleWelcomeKey = (event: KeyboardEvent) => {
+          if (event.key === "Escape" && !isFinished) skipWelcome();
+        };
+        const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const handleMotionChange = (event: MediaQueryListEvent) => {
+          if (event.matches && !isFinished) skipWelcome();
+        };
+        let isFinished = false;
+
+        siteContent.inert = true;
+        siteContent.setAttribute("aria-hidden", "true");
+        welcomeScreen.setAttribute("aria-hidden", "false");
+        document.body.classList.add("welcome-active");
+
+        const finishWelcome = (restoreFocus = false) => {
+          if (isFinished) return;
+          isFinished = true;
+          document.documentElement.removeAttribute("data-welcome-pending");
+          document.body.classList.remove("welcome-active");
+          siteContent.inert = false;
+          siteContent.removeAttribute("aria-hidden");
+          welcomeScreen.remove();
+          document.removeEventListener("keydown", handleWelcomeKey);
+          motionPreference.removeEventListener("change", handleMotionChange);
+
+          if (restoreFocus) {
+            const main = document.querySelector<HTMLElement>("#main-content, main");
+            main?.setAttribute("tabindex", "-1");
+            main?.focus({ preventScroll: true });
+          }
+        };
+
+        const failOpenTimer = window.setTimeout(() => finishWelcome(), 4200);
+        const skipWelcome = () => {
+          window.clearTimeout(failOpenTimer);
+          finishWelcome(true);
+        };
+
+        skipButton?.addEventListener("click", skipWelcome, { once: true });
+        document.addEventListener("keydown", handleWelcomeKey);
+        motionPreference.addEventListener("change", handleMotionChange);
+
+        const delay = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
+        const reveal = async () => {
+          if (reduceMotion || !welcomeName || !welcomeRole) {
+            finishWelcome();
+            return;
+          }
+
+          try {
+            await delay(240);
+            if (isFinished) return;
+            await welcomeName.animate(
+              [
+                { opacity: 0, transform: "translateY(24px) scale(0.98)", letterSpacing: "0.12em", filter: "blur(8px)" },
+                { opacity: 1, transform: "translateY(0) scale(1)", letterSpacing: "-0.045em", filter: "blur(0)" },
+              ],
+              { duration: 760, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" },
+            ).finished;
+
+            await delay(260);
+            if (isFinished) return;
+            await welcomeRole.animate(
+              [
+                { opacity: 0, transform: "translateY(14px)", letterSpacing: "0.22em" },
+                { opacity: 1, transform: "translateY(0)", letterSpacing: "0.24em" },
+              ],
+              { duration: 620, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" },
+            ).finished;
+
+            await delay(660);
+            if (isFinished) return;
+            await welcomeScreen.animate(
+              [
+                { opacity: 1, transform: "scale(1)" },
+                { opacity: 0, transform: "scale(1.015)" },
+              ],
+              { duration: 640, easing: "cubic-bezier(0.7, 0, 0.3, 1)", fill: "forwards" },
+            ).finished;
+          } catch {
+            // The fail-open timer ensures animation errors cannot block the portfolio.
+          } finally {
+            window.clearTimeout(failOpenTimer);
+            finishWelcome();
+          }
+        };
+
+        void reveal();
+      } else {
+        welcomeScreen?.remove();
+      }
 
       // Reveal animation observer
       const revealObserver = new IntersectionObserver(

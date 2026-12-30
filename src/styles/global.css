@@ -426,6 +426,112 @@ select:focus-visible,
 }
 
 /* ---------------------------------------------------------
+   First-visit welcome sequence
+--------------------------------------------------------- */
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  color: var(--color-paper);
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(169, 184, 162, 0.13), transparent 38%),
+    linear-gradient(145deg, #0d0e0a 0%, #171a13 52%, #0d110e 100%);
+  pointer-events: none;
+}
+
+html[data-welcome-pending] .welcome-screen {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html[data-welcome-pending] #site-content {
+  visibility: hidden;
+}
+
+html[data-welcome-pending],
+body.welcome-active {
+  overflow: hidden;
+}
+
+.welcome-screen__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.26;
+  background-image:
+    linear-gradient(rgba(216, 250, 62, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(216, 250, 62, 0.035) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 50%, transparent 20%, rgba(0, 0, 0, 0.35) 100%);
+  background-size: 42px 42px, 42px 42px, 100% 100%;
+  mask-image: radial-gradient(ellipse at center, #000 0%, transparent 78%);
+}
+
+.welcome-screen__content {
+  position: relative;
+  width: min(100% - 2rem, 62rem);
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.welcome-screen__eyebrow {
+  margin: 0 0 1.5rem;
+  color: rgba(243, 241, 233, 0.55);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.welcome-screen__name {
+  margin: 0;
+  color: var(--color-paper);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 9vw, 6.8rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 0.98;
+  opacity: 0;
+  text-wrap: balance;
+}
+
+.welcome-screen__role {
+  margin: 1.5rem 0 0;
+  color: var(--color-lime);
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 2vw, 0.95rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: none;
+  opacity: 0;
+}
+
+.welcome-screen__skip {
+  position: absolute;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  border: 1px solid rgba(243, 241, 233, 0.2);
+  border-radius: 9999px;
+  padding: 0.65rem 1rem;
+  color: rgba(243, 241, 233, 0.72);
+  background: rgba(243, 241, 233, 0.05);
+  font: 500 0.7rem var(--font-mono);
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+}
+
+.welcome-screen__skip:hover,
+.welcome-screen__skip:focus-visible {
+  border-color: var(--color-lime);
+  color: var(--color-ink);
+  background: var(--color-lime);
+}
+
+/* ---------------------------------------------------------
    Reduced Motion Accessibility
 --------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
@@ -454,5 +560,9 @@ select:focus-visible,
   .card-3d,
   .project-card {
     transform: none !important;
+  }
+
+  html[data-welcome-pending] .welcome-screen {
+    transition: none;
   }
 }

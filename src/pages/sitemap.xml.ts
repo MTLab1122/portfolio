@@ -6,18 +6,20 @@ export const GET: APIRoute = ({ site }) => {
   const rawBase = site ? site.toString() : defaultSite;
   const base = `${rawBase.replace(/\/+$/, "")}/`;
 
-  const urls: { path: string; priority: string; changefreq: string }[] = [
-    { path: "", priority: "1.0", changefreq: "weekly" },
-    { path: "blog", priority: "0.8", changefreq: "weekly" },
+  const urls: { path: string; priority: string; changefreq: string; lastmod?: string }[] = [
+    { path: "", priority: "1.0", changefreq: "weekly", lastmod: "2026-12-30" },
+    { path: "blog", priority: "0.8", changefreq: "weekly", lastmod: "2026-12-30" },
     ...blogPosts.map((post) => ({
       path: `blog/${post.slug}`,
       priority: "0.7",
       changefreq: "monthly",
+      lastmod: post.date,
     })),
     ...projects.map((project) => ({
       path: `projects/${project.slug}`,
       priority: project.featured ? "0.9" : "0.8",
       changefreq: "monthly",
+      lastmod: "2026-12-30",
     })),
   ];
 
@@ -25,9 +27,10 @@ export const GET: APIRoute = ({ site }) => {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   ${urls
     .map(
-      ({ path, priority, changefreq }) => `
+      ({ path, priority, changefreq, lastmod }) => `
   <url>
     <loc>${new URL(path, base).toString()}</loc>
+    ${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
   </url>`,

@@ -36,13 +36,13 @@ export const person = {
     "technical SEO web developer",
   ],
   summary:
-    "Software Engineering student at Abasyn University Peshawar (CGPA 3.87) and self-taught full-stack developer based in Charsadda, KP, Pakistan. Experienced in building high-speed static web architectures with Astro and TypeScript, full-stack React/Next.js systems, autonomous Python intelligence agents with Google Gemini API, and telemetry data visualization systems with Flask and Plotly Dash. Passionate about software craftsmanship, accessible UI systems, performance optimization, and pragmatic AI automation.",
+    "Software Engineering student at Abasyn University Peshawar (CGPA 3.84 through 6th semester) and self-taught full-stack developer based in Charsadda, KP, Pakistan. Experienced in building high-speed static web architectures with Astro and TypeScript, full-stack React/Next.js systems, autonomous Python intelligence agents with Google Gemini API, and telemetry data visualization systems with Flask and Plotly Dash. Passionate about software craftsmanship, accessible UI systems, performance optimization, and pragmatic AI automation.",
 };
 
 export const stats = [
-  { value: "3.87", label: "CGPA, Software Engineering", suffix: "/4.0" },
-  { value: "56", label: "GitHub Repositories Audited", suffix: "" },
-  { value: "5+", label: "Internships & Technical Programs", suffix: "" },
+  { value: "3.84", label: "CGPA, Software Engineering", suffix: "/4.0" },
+  { value: "68", label: "Public GitHub Repositories", suffix: "" },
+  { value: "5", label: "Internships & Technical Programs", suffix: "" },
   { value: "100%", label: "Core Web Vitals & Accessibility", suffix: "" },
 ];
 
@@ -419,9 +419,10 @@ export const experience: ExperienceItem[] = [
   {
     role: "DIT Instructor",
     org: "Govt. Technical & Vocational Center, Umarzai",
-    period: "Ongoing",
-    type: "On-site · Part-time",
+    period: "Jan 2026 — Aug 2026 · Completed",
+    type: "KP-TEVTA · Contract",
     bullets: [
+      "Completed the first 3 months through an on-job training placement with KP-TEVTA before continuing on a contract basis.",
       "Teaches the Diploma in Information Technology track, covering computing fundamentals, software concepts, and office/design tooling.",
       "Mentors vocational students in programming fundamentals, problem-solving, and practical technical assignments.",
     ],
@@ -466,11 +467,11 @@ export const experience: ExperienceItem[] = [
 ];
 
 export const internships = [
-  { title: "Android Development Internship", org: "Abasyn Internship Program", period: "3 months" },
-  { title: "Summer Internship Program", org: "ISPR | Pak Army", period: "1 month" },
-  { title: "EOTO Internship", org: "NCHD, via Abasyn Internship Program", period: "3 months" },
-  { title: "ORIC Internship", org: "Abasyn University Peshawar", period: "3 months" },
-  { title: "On-Job Training", org: "Computer Technology, KP-TEVTA", period: "3 months" },
+  { title: "ORIC Abasyn University Peshawar", org: "Abasyn University Peshawar", period: "3 months" },
+  { title: "EOTO with NCHD", org: "NCHD · 3-month project", period: "3 months" },
+  { title: "ISPR Summer Internship", org: "Inter Services Public Relations (ISPR)", period: "Summer internship" },
+  { title: "Android App Development", org: "Abasyn Incubation Center, Abasyn University Peshawar", period: "3 months" },
+  { title: "On-Job Training", org: "KP-TEVTA · Govt. Technical & Vocational Center, Umarzai, Charsadda", period: "3 months" },
 ];
 
 export const education = [
@@ -478,7 +479,7 @@ export const education = [
     degree: "Bachelor of Software Engineering",
     school: "Abasyn University, Peshawar",
     period: "02/2023 — In progress (Graduation 2027)",
-    detail: "CGPA 3.87 / 4.0",
+    detail: "CGPA 3.84 / 4.0",
   },
   {
     degree: "FSc Computer Science",
@@ -547,7 +548,7 @@ export const faqs: FAQItem[] = [
   {
     question: "What is Muhammad Talha's educational background?",
     answer:
-      "He is pursuing a Bachelor of Software Engineering at Abasyn University Peshawar with a 3.87/4.0 CGPA, holds a Diploma in Information Technology (80%) from Govt. Technical & Vocational Center Umarzai, and completed the Presidential Initiative for AI and Computing (PIAIC) focusing on Next.js, TypeScript, and AI systems.",
+      "He is pursuing a Bachelor of Software Engineering at Abasyn University Peshawar with a 3.84/4.0 CGPA through 6th semester, holds a Diploma in Information Technology (80%) from Govt. Technical & Vocational Center Umarzai, and completed the Presidential Initiative for AI and Computing (PIAIC) focusing on Next.js, TypeScript, and AI systems.",
   },
   {
     question: "How does Muhammad Talha approach web performance and accessibility?",
@@ -584,7 +585,7 @@ export const blogPosts: BlogPost[] = [
     author: person.name,
     date: "2026-08-08",
     readTime: "5 min read",
-    image: "/og-image.svg",
+    image: "/og-image.png",
     featured: true,
     keywords: ["Astro", "Next.js", "small business website", "SEO"],
   },
@@ -600,7 +601,7 @@ export const blogPosts: BlogPost[] = [
     author: person.name,
     date: "2026-07-22",
     readTime: "4 min read",
-    image: "/og-image.svg",
+    image: "/og-image.png",
     keywords: ["web design trust", "premium UX", "conversion-focused design"],
   },
   {
@@ -615,7 +616,7 @@ export const blogPosts: BlogPost[] = [
     author: person.name,
     date: "2026-06-14",
     readTime: "6 min read",
-    image: "/og-image.svg",
+    image: "/og-image.png",
     keywords: ["SEO checklist", "technical SEO", "schema markup", "Core Web Vitals"],
   },
   {
@@ -630,7 +631,7 @@ export const blogPosts: BlogPost[] = [
     author: person.name,
     date: "2026-05-18",
     readTime: "5 min read",
-    image: "/og-image.svg",
+    image: "/og-image.png",
     keywords: ["portfolio leads", "freelance portfolio", "client conversion"],
   },
 ];

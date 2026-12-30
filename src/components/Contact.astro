@@ -340,6 +340,11 @@ import { person } from "../data/profile";
 
     if (!isValid) return;
 
+    const name = nameInput?.value.trim() || "";
+    const email = emailInput?.value.trim() || "";
+    const projectType = typeSelect?.value || "General Inquiry";
+    const message = messageInput?.value.trim() || "";
+
     // Format verified client-side mailto draft link
     const mailtoSubject = encodeURIComponent(`[${projectType}] Inquiry from ${name}`);
     const mailtoBody = encodeURIComponent(
